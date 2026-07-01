@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò chơi Truyền bóng Lịch sử - Bản Chuẩn Khớp Ảnh & Nhạc</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+        .screen {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: all 0.5s ease;
+        }
+
+        /* --- MÀN HÌNH CHỜ SÁNG (INTRO SCREEN) --- */
+        #screen-intro {
+            background: radial-gradient(circle, #ffffff 0%, #e2e8f0 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .intro-box {
+            text-align: center;
+            max-width: 800px;
+            padding: 20px;
+        }
+        .sub-title {
+            color: #b45309;
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .main-title {
+            color: #dc2626;
+            font-size: 4.5rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 10px rgba(220, 38, 38, 0.15);
+            letter-spacing: 2px;
+        }
+        .tag-line {
+            color: #b45309;
+            font-size: 1.3rem;
+            margin-bottom: 35px;
+            font-style: italic;
+            font-weight: 500;
+        }
+        .desc {
+            color: #475569;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            padding: 0 40px;
+        }
+        .btn-start {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            border: none;
+            padding: 15px 45px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(217, 119, 6, 0.3);
+            transition: all 0.3s ease;
+        }
+        .btn-start:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(217, 119, 6, 0.5);
+        }
+        .intro-footer {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 50px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        .btn-rules {
+            background: none;
+            border: 1px solid #cbd5e1;
+            color: #64748b;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        .btn-rules:hover {
+            border-color: #b45309;
+            color: #b45309;
+            background-color: #fff;
+        }
+
+        /* --- MÀN HÌNH CHƠI CHÍNH SÁNG (GAME SCREEN) --- */
+        #screen-game {
+            background: #f8fafc;
+            display: grid;
+            grid-template-columns: 3.2fr 1fr;
+            padding: 25px;
+            gap: 25px;
+        }
+        .game-left {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Khung chứa ảnh và lưới thẻ số (KÍCH THƯỚC CHUẨN ĐỒNG NHẤT 850x510) */
+        #board-wrapper {
+            position: relative;
+            width: 850px;
+            height: 510px;
+            border: 4px solid #d97706;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+        
+        .game-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        /* Lưới 15 ô số đè lên ảnh */
+        #tiles-grid {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 3px;
+            background-color: transparent; /* Giúp hiển thị ảnh mặt sau */
+            z-index: 10;
+        }
+        .tile {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            font-size: 2.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+        }
+        .tile:hover {
+            background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+            color: #b45309;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+        .tile.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.7) rotateY(90deg);
+        }
+
+        /* Bảng điều khiển bên phải */
+        .game-right {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-radius: 12px;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .panel-title {
+            color: #b45309;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .music-box {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+        .music-status {
+            font-size: 0.95rem;
+            color: #475569;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .btn-control {
+            width: 100%;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 10px;
+        }
+        .btn-play {
+            background: #10b981;
+            color: white;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+        }
+        .btn-play:hover { background: #059669; }
+        .btn-stop {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2);
+        }
+        .btn-stop:hover { background: #dc2626; }
+        .btn-guess {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            color: white;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(217, 119, 6, 0.2);
+        }
+        .btn-guess:hover { transform: translateY(-2px); }
+        .btn-back {
+            background: #64748b;
+            color: #ffffff;
+            font-size: 0.9rem;
+            padding: 10px;
+        }
+        .btn-back:hover { background: #475569; }
+
+        /* --- POPUP MODAL MÀU SÁNG SẮC NÉT --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: #ffffff;
+            border: 2px solid #d97706;
+            padding: 35px;
+            border-radius: 16px;
+            max-width: 650px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            color: #1e293b;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .answer-box {
+            display: none;
+            background: #f1f5f9;
+            padding: 18px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 5px solid #10b981;
+            text-align: left;
+        }
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .btn-modal {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="screen-intro" class="screen">
+        <div class="intro-box">
+            <p class="sub-title">TRÒ CHƠI THUYẾT TRÌNH NHÓM</p>
+            <h1 class="main-title">TRUYỀN BÓNG BÍ ẨN</h1>
+            <p class="tag-line">Lật Mảnh Ghép - Giải Mã Lịch Sử</p>
+            <p class="desc">Đồng hành cùng giai điệu âm nhạc dồn dập. Hãy cẩn thận khi tiếng nhạc vụt tắt! Trả lời đúng để bóc tách bức tranh sự kiện lịch sử vĩ đại được giấu kín.</p>
+            <button class="btn-start" onclick="changeScreen('game')">BẮT ĐẦU CHƠI ▶</button>
+        </div>
+        <div class="intro-footer">
+            <span>Màn 1 / 4</span>
+            <button class="btn-rules" onclick="openRules()">Xem luật chơi ➔</button>
+        </div>
+    </div>
+
+    <div id="screen-game" class="screen" style="display: none;">
+        <div class="game-left">
+            <div id="board-wrapper">
+                <img src="ketqua.jpg" alt="Sự kiện lịch sử" class="game-photo">
+                <div id="tiles-grid"></div>
+            </div>
+        </div>
+
+        <div class="game-right">
+            <div>
+                <div class="panel-title">BẢNG ĐIỀU KHIỂN</div>
+                <div class="music-box" style="margin-top: 20px;">
+                    <div class="music-status" id="music-status-text">🎵 Trạng thái: Đang dừng phát</div>
+                    <button class="btn-control btn-play" onclick="startBallMusic()">🔊 Bật Nhạc Truyền Bóng</button>
+                    <button class="btn-control btn-stop" onclick="stopBallMusic()">🛑 Dừng Nhạc (Tắt Nhạc)</button>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button class="btn-control btn-guess" onclick="revealAllTiles()">MỞ TOÀN BỘ THẺ</button>
+                <button class="btn-control btn-back" onclick="changeScreen('intro')">Quay lại</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-result" class="screen" style="display: none; background: radial-gradient(circle, #ffffff 0%, #e2e8f0 100%);">
+        <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%; padding: 25px; text-align: center;">
+            <h2 style="color: #dc2626; font-size: 2.2rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px;">GIẢI MÃ SỰ KIỆN LỊCH SỬ</h2>
+            <div style="width: 80%; height: 2px; background: #b45309; margin-bottom: 15px;"></div>
+            
+            <h1 style="color: #b45309; font-size: 2.8rem; font-weight: 900; margin-bottom: 15px;">CHIẾN THẮNG ĐIỆN BIÊN PHỦ (07/05/1954)</h1>
+            
+            <div style="width: 850px; height: 510px; border: 4px solid #d97706; border-radius: 8px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.15); margin-bottom: 20px;">
+                <img src="ketqua.jpg" alt="Chiến thắng Điện Biên Phủ" class="game-photo">
+            </div>
+            
+            <p style="color: #334155; font-size: 1.25rem; line-height: 1.7; max-width: 950px; font-weight: 500; padding: 0 10px;">
+                Chiến dịch Điện Biên Phủ là đỉnh cao giải phóng dân tộc của quân dân ta, đánh bại hoàn toàn ý chí xâm lược của thực dân Pháp. Chiến thắng được vinh danh là "lừng lẫy năm châu, chấn động địa cầu", khẳng định tài mưu lược quân sự kiệt xuất của Đại tướng Võ Nguyên Giáp dưới sự lãnh đạo sáng suốt của Chủ tịch Hồ Chí Minh.
+            </p>
+            
+            <button class="btn-modal" style="background: #64748b; color: white; margin-top: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);" onclick="changeScreen('game')">Quay lại</button>
+        </div>
+    </div>
+
+    <div id="question-modal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: #b45309; margin-bottom: 20px; font-size: 1.6rem;">CÂU HỎI Ô SỐ <span id="lbl-tile-num">0</span></h2>
+            <p id="lbl-question-text" style="font-size: 1.3rem; line-height: 1.6; color: #1e293b; min-height: 60px; font-weight: 500; white-space: pre-line; text-align: left; padding: 0 10px;"></p>
+            
+            <div class="answer-box" id="box-answer">
+                <span style="color: #059669; font-weight: bold; display: block; margin-bottom: 5px;">➔ ĐÁP ÁN:</span>
+                <span id="lbl-answer-text" style="font-size: 1.15rem; color: #334155; font-weight: 500;"></span>
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="btn-modal" id="btn-reveal-ans" style="background: #64748b; color: white;" onclick="showAnswerText()">Hiện đáp án</button>
+                <button class="btn-modal" style="background: #10b981; color: white;" onclick="closeQuestion(true)">Trả lời ĐÚNG (Mở ô)</button>
+                <button class="btn-modal" style="background: #ef4444; color: white;" onclick="closeQuestion(false)">Sai / Bỏ qua</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="rules-modal" class="modal">
+        <div class="modal-content" style="text-align: left; max-width: 550px;">
+            <h3 style="color: #b45309; text-align: center; margin-bottom: 20px; font-size: 1.4rem;">LUẬT CHƠI TRUYỀN BÓNG LỊCH SỬ</h3>
+            <ul style="line-height: 1.8; color: #334155; padding-left: 20px; margin-bottom: 25px; font-weight: 500;">
+                <li style="margin-bottom: 8px;">Cả lớp truyền bóng xung quanh khi MC bấm nút <strong>Bật Nhạc</strong>.</li>
+                <li style="margin-bottom: 8px;">MC bấm nút <strong>Dừng Nhạc</strong> bất thình lình, bạn nào giữ bóng sẽ đứng dậy chọn một ô số.</li>
+                <li style="margin-bottom: 8px;">Trả lời <strong>Đúng</strong> câu hỏi lịch sử, ô số biến mất lộ ra góc ảnh.</li>
+                <li style="margin-bottom: 8px;">Gặp ô <strong>May mắn</strong> sẽ được mở luôn, ô <strong>Bị phạt</strong> phải chịu thử thách.</li>
+                <li>Ai nhận ra bức ảnh phía sau nói về sự kiện gì trước thì bấm nút Đoán ảnh để giành chiến thắng chung cuộc!</li>
+            </ul>
+            <button class="btn-modal" style="background: #d97706; color: white; display: block; margin: 0 auto; width: 120px;" onclick="closeRules()">Đã hiểu</button>
+        </div>
+    </div>
+
+    <div id="yt-player" style="display: none;"></div>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        // 1. Hệ thống câu hỏi dữ liệu bài học
+        const database = [
+            { 
+                q: `Trong kháng chiến chống Mỹ (1965-1975), vai trò của hai miền Bắc - Nam được xác định như thế nào?\nA. Miền Bắc là tiền tuyến, miền Nam là hậu phương\nB. Miền Bắc là hậu phương lớn, miền Nam là tiền tuyến lớn\nC. Cả hai miền đều là tiền tuyến\nD. Miền Bắc trung lập, miền Nam chiến đấu`, 
+                a: "B. Miền Bắc là hậu phương lớn, miền Nam là tiền tuyến lớn\nGiải thích: Trong giai đoạn này, Đảng xác định rõ: miền Bắc là hậu phương lớn, miền Nam là tiền tuyến lớn, hai nhiệm vụ có quan hệ mật thiết, hỗ trợ nhau nhằm mục tiêu thống nhất đất nước", 
+                type: "normal" 
+            },
+            { 
+                q: "🍀 Ô MAY MẮN! Bạn được tự động lật mảnh ghép này mà không cần trả lời câu hỏi!", 
+                a: "Chúc mừng bạn!", 
+                type: "lucky" 
+            },
+            { 
+                q: `Ai là Tổng tư lệnh tối cao của chiến dịch Điện Biên Phủ?\nA. Đại tướng Võ Nguyên Giáp\nB. Đại tướng Văn Tiến Dũng\nC. Đồng chí Trường Chinh\nD. Đại tướng Nguyễn Chí Thanh`, 
+                a: "A. Đại tướng Võ Nguyên Giáp", 
+                type: "normal" 
+            },
+            { 
+                q: "⚠️ Ô BỊ PHẠT! Bạn phải cộng thêm một câu hỏi phụ từ nhóm thuyết trình hoặc hát một bài hát ngắn để được lật ô này!", 
+                a: "Thực hiện hình phạt vui vẻ từ nhóm.", 
+                type: "penalty" 
+            },
+            { 
+                q: `Bác Hồ đọc bản Tuyên ngôn Độc lập khai sinh ra nước Việt Nam Dân chủ Cộng hòa vào ngày tháng năm nào?\nA. Ngày 19 tháng 8 năm 1945\nB. Ngày 2 tháng 9 năm 1945\nC. Ngày 30 tháng 4 năm 1975\nD. Ngày 7 tháng 5 năm 1954`, 
+                a: "B. Ngày 2 tháng 9 năm 1945", 
+                type: "normal" 
+            },
+            { 
+                q: `Địa điểm lịch sử nơi Bác Hồ đọc bản Tuyên ngôn Độc lập là ở đâu?\nA. Quảng trường Ba Đình, Hà Nội\nB. Bến Nhà Rồng, Sài Gòn\nC. Hang Pác Bó, Cao Bằng\nD. Cố đô Huế`, 
+                a: "A. Quảng trường Ba Đình, Hà Nội", 
+                type: "normal" 
+            },
+            { 
+                q: "🍀 Ô MAY MẮN! Bạn nhận được một tràng pháo tay lớn từ cả lớp và mở luôn mảnh ghép này!", 
+                a: "Chúc mừng!", 
+                type: "lucky" 
+            },
+            { 
+                q: `Người anh hùng nào đã lấy thân mình lấp lỗ châu mai trong chiến dịch Điện Biên Phủ?\nA. Anh hùng Bế Văn Đàn\nB. Anh hùng Tô Vĩnh Diện\nC. Anh hùng Phan Đình Giót\nD. Anh hùng Cù Chính Lan`, 
+                a: "C. Anh hùng Phan Đình Giót", 
+                type: "normal" 
+            },
+            { 
+                q: `Chiến dịch Điện Biên Phủ kết thúc thắng lợi sau bao nhiêu ngày đêm chiến đấu kiên cường?\nA. 30 ngày đêm\nB. 56 ngày đêm\nC. 12 ngày đêm\nD. 84 ngày đêm`, 
+                a: "B. 56 ngày đêm", 
+                type: "normal" 
+            },
+            { 
+                q: "⚠️ Ô BỊ PHẠT! Bạn mất lượt trả lời, phải nhường quyền lật ô số này cho người bạn ngồi bên tay phải của mình!", 
+                a: "Nhường lượt chơi.", 
+                type: "penalty" 
+            },
+            { 
+                q: `Ngày giải phóng hoàn toàn miền Nam, thống nhất đất nước là ngày nào?\nA. Ngày 30 tháng 4 năm 1975\nB. Ngày 1 tháng 5 năm 1975\nC. Ngày 19 tháng 5 năm 1890\nD. Ngày 2 tháng 9 năm 1945`, 
+                a: "A. Ngày 30 tháng 4 năm 1975", 
+                type: "normal" 
+            },
+            { 
+                q: `Bộ đội ta đã di chuyển các khẩu pháo nặng hàng tấn qua núi đèo bằng phương thức gì?\nA. Dùng xe tải chuyên dụng\nB. Dùng trực thăng cẩu\nC. Kéo pháo bằng sức người (bằng tay và dây tời)\nD. Dùng voi chiến để thồ pháo`, 
+                a: "C. Kéo pháo bằng sức người (bằng tay và dây tời)", 
+                type: "normal" 
+            },
+            { 
+                q: "🍀 Ô MAY MẮN! Mảnh ghép tự động mở ra, đem lại lợi thế lớn cho cả lớp đoán tranh!", 
+                a: "Tuyệt vời!", 
+                type: "lucky" 
+            },
+            { 
+                q: `Ngày giải phóng Thủ đô Hà Nội là ngày nào?\nA. Ngày 19 tháng 8 năm 1945\nB. Ngày 10 tháng 10 năm 1954\nC. Ngày 2 tháng 9 năm 1945\nD. Ngày 30 tháng 4 năm 1975`, 
+                a: "B. Ngày 10 tháng 10 năm 1954", 
+                type: "normal" 
+            },
+            { 
+                q: `Chiến dịch giải phóng Sài Gòn năm 1975 được vinh dự mang tên vị lãnh tụ vĩ đại nào?\nA. Chiến dịch Quang Trung\nB. Chiến dịch Lê Lợi\nC. Chiến dịch Hồ Chí Minh\nD. Chiến dịch Điện Biên Phủ`, 
+                a: "C. Chiến dịch Hồ Chí Minh", 
+                type: "normal" 
+            }
+        ];
+
+        let selectedTileIndex = null;
+        let audioContext = null;
+        let ytPlayer = null;
+        let isPlayerReady = false; // Đánh dấu trạng thái tải nhạc hoàn tất
+
+        // Chuỗi 5 mã bài hát YouTube mới tinh của bạn
+        const YOUTUBE_PLAYLIST = 'ccf7o5wsVAw,qh_X4LWABOo,qMNmgkJ7WiY,Zv1aeqWPUv8,wUJ-M16yOlk'; 
+
+        // 2. Kích hoạt và kết nối YouTube API chuẩn xác
+        function onYouTubeIframeAPIReady() {
+            const idArray = YOUTUBE_PLAYLIST.split(',');
+            ytPlayer = new YT.Player('yt-player', {
+                height: '0',
+                width: '0',
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 0,
+                    'rel': 0,
+                    'showinfo': 0,
+                    'loop': 1,
+                    'playlist': YOUTUBE_PLAYLIST  // Đảm bảo tạo danh sách phát vĩnh cửu
+                },
+                events: {
+                    'onReady': onPlayerReady
+                }
+            });
+        } 
+
+        function onPlayerReady(event) {
+            isPlayerReady = true; // Báo hiệu hệ thống âm thanh đã nạp xong
+            ytPlayer.setLoop(true);
+        }
+
+        // 3. Khởi tạo lưới 15 ô số đè lên ảnh
+        const grid = document.getElementById('tiles-grid');
+        for (let i = 0; i < 15; i++) {
+            const tile = document.createElement('div');
+            tile.className = 'tile';
+            tile.id = `tile-${i}`;
+            tile.innerText = i + 1;
+            tile.onclick = () => clickedTile(i);
+            grid.appendChild(tile);
+        }
+
+        // 4. Các hàm chuyển giao diện
+        function changeScreen(screenName) {
+            document.getElementById('screen-intro').style.display = screenName === 'intro' ? 'flex' : 'none';
+            document.getElementById('screen-game').style.display = screenName === 'game' ? 'grid' : 'none';
+            document.getElementById('screen-result').style.display = screenName === 'result' ? 'block' : 'none';
+        }
+
+        function openRules() { document.getElementById('rules-modal').style.display = 'flex'; }
+        function closeRules() { document.getElementById('rules-modal').style.display = 'none'; }
+
+        // 5. Logic xử lý thẻ câu hỏi (Tối ưu không gian chống tràn, tận dụng khoảng trắng)
+        function clickedTile(index) {
+            selectedTileIndex = index;
+            const data = database[index];
+            document.getElementById('lbl-tile-num').innerText = index + 1;
+            
+            // Cấu hình lại khung modal lớn (.modal-content) để rộng rãi và thoáng hơn
+            const modalContent = document.querySelector('.modal-content');
+            modalContent.style.maxWidth = "850px"; // Nới rộng khung từ 650px lên 850px để câu hỏi không bị xuống dòng quá nhiều
+            modalContent.style.padding = "25px 40px"; // Giảm chiều dọc, tăng chiều ngang để cân đối
+            
+            const questionElement = document.getElementById('lbl-question-text');
+            questionElement.style.minHeight = "0"; 
+            questionElement.style.margin = "0";
+            questionElement.style.padding = "0";
+            
+            // Kiểm tra nếu là câu hỏi trắc nghiệm thì tách riêng dòng đầu để định dạng
+            if (data.q.includes('\nA.')) {
+                const parts = data.q.split('\nA.');
+                const questionTitle = parts[0]; // Dòng câu hỏi gốc
+                const options = 'A.' + parts[1]; // Các lựa chọn A, B, C, D
+                
+                questionElement.innerHTML = `
+                    <div style="color: #dc2626; font-weight: 700; text-align: center; margin: 0 auto 15px auto; font-size: 1.5rem; padding: 0; width: 100%; line-height: 1.4;">
+                        ${questionTitle}
+                    </div>
+                    <div style="color: #334155; font-weight: 500; display: block; text-align: left; padding-left: 20px; line-height: 1.5; font-size: 1.3rem; margin-bottom: 15px;">
+                        ${options}
+                    </div>
+                `;
+            } else {
+                // Nếu là ô đặc biệt (May mắn / Bị phạt) thì căn giữa rõ ràng
+                questionElement.innerHTML = `
+                    <div style="color: #1e293b; font-weight: 600; text-align: center; padding: 10px; line-height: 1.4; font-size: 1.35rem; margin-bottom: 15px;">
+                        ${data.q}
+                    </div>
+                `;
+            }
+            
+            // Lọc bỏ phần lặp lại câu hỏi trong đáp án nếu có
+            let finalAnswer = data.a;
+            if (data.a.includes('\n')) {
+                const ansParts = data.a.split('\n');
+                if (ansParts[0].includes(data.q.split('\nA.')[0])) {
+                    finalAnswer = ansParts.slice(1).join('\n');
+                }
+            }
+            
+            // Tối ưu lại phần hộp đáp án để chữ to rõ và không chiếm quá nhiều chỗ dọc
+            const answerBox = document.getElementById('box-answer');
+            answerBox.style.margin = "10px 0";
+            answerBox.style.padding = "12px 18px";
+            
+            document.getElementById('lbl-answer-text').style.fontSize = "1.2rem";
+            document.getElementById('lbl-answer-text').style.lineHeight = "1.5";
+            document.getElementById('lbl-answer-text').innerText = finalAnswer;
+            
+            document.getElementById('box-answer').style.display = 'none';
+            document.getElementById('btn-reveal-ans').style.display = 'inline-block';
+            document.getElementById('question-modal').style.display = 'flex';
+        }
+
+        function showAnswerText() {
+            document.getElementById('box-answer').style.display = 'block';
+            document.getElementById('btn-reveal-ans').style.display = 'none';
+        }
+
+        function closeQuestion(isCorrect) {
+            document.getElementById('question-modal').style.display = 'none';
+            if (isCorrect && selectedTileIndex !== null) {
+                document.getElementById(`tile-${selectedTileIndex}`).classList.add('hidden');
+            }
+        }
+
+        // Kết thúc game: Lật toàn bộ thẻ + tắt nhạc + chuyển màn hình
+        function revealAllTiles() {
+            const allTiles = document.querySelectorAll('.tile');
+            allTiles.forEach(t => t.classList.add('hidden'));
+
+            if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+                ytPlayer.pauseVideo();
+                document.getElementById('music-status-text').innerText = "🎵 Trạng thái: Đang dừng phát";
+                document.getElementById('music-status-text').style.color = "#475569";
+            }
+            setTimeout(() => {
+                changeScreen('result');
+            }, 1000);
+        }
+
+        // 6. Hiệu ứng tiếng Gong
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playGongSound() {
+            initAudio();
+            let osc = audioContext.createOscillator();
+            let gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(130, audioContext.currentTime);
+            osc.frequency.linearRampToValueAtTime(65, audioContext.currentTime + 1.8);
+            
+            gain.gain.setValueAtTime(0.7, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 1.8);
+            
+            osc.start();
+            osc.stop(audioContext.currentTime + 1.8);
+        }
+
+        // Bật nhạc
+        function startBallMusic() {
+            if (isPlayerReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+                ytPlayer.playVideo();
+                document.getElementById('music-status-text').innerText = "⚡ TRUYỀN BÓNG ĐI! Nhạc đang phát...";
+                document.getElementById('music-status-text').style.color = "#10b981";
+            } else {
+                alert("Hệ thống đang đồng bộ danh sách bài hát mới từ mạng, bạn chờ 2 giây rồi bấm lại nha!");
+            }
+        }
+
+        // Dừng nhạc
+        function stopBallMusic() {
+            if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+                ytPlayer.pauseVideo();
+                playGongSound(); 
+                document.getElementById('music-status-text').innerText = "🛑 DỪNG BÓNG! Ai đang cầm bóng hãy chọn ô số!";
+                document.getElementById('music-status-text').style.color = "#ef4444";
+            }
+        }
+    </script>
+</body>
+</html>
